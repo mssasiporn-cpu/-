@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1A4FA0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="วาฬช่วยคิด" />
+  <meta name="description" content="คำนวณและเปรียบเทียบสินเชื่อรถยนต์ โดยอีซูซุกรุงเทพเซลส์" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="https://d2xsxph8kpxj0f.cloudfront.net/310519663331973974/3DbNr5CTrPxu5rgZRLSKWv/whale-webapp-icon-XZiGKpvnk3TsvFaHDAJDp7.png" />
+  <link rel="icon" type="image/png" href="https://d2xsxph8kpxj0f.cloudfront.net/310519663331973974/3DbNr5CTrPxu5rgZRLSKWv/whale-webapp-icon-XZiGKpvnk3TsvFaHDAJDp7.png" />
+  <title>วาฬช่วยคิด — คำนวณค่างวดรถ</title>
+  <style>
+    :root {
+      --primary: #1A4FA0;
+      --primary-dark: #0D2149;
+      --primary-light: #3A72D0;
+      --accent: #4A9EE0;
+      --bg: #F0F5FF;
+      --surface: #FFFFFF;
+      --surface2: #EEF4FF;
+      --border: #C8D9F0;
+      --text: #0D2149;
+      --text-muted: #5A7BA8;
+      --text-light: #8AAFD4;
+      --success: #22C55E;
+      --error: #EF4444;
+      --shadow: 0 2px 12px rgba(26,79,160,0.10);
+      --shadow-lg: 0 4px 24px rgba(26,79,160,0.16);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── App Shell ── */
+    .app-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 20px 16px 16px;
+      text-align: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(13,33,73,0.3);
+    }
+    .app-header img {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      margin-bottom: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .app-header h1 {
+      font-size: 20px; font-weight: 800;
+      color: #fff; letter-spacing: 0.3px;
+    }
+    .app-header p {
+      font-size: 12px; color: rgba(255,255,255,0.7);
+      margin-top: 2px;
+    }
+
+    .main { padding: 16px; max-width: 480px; margin: 0 auto; }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px; font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex; align-items: center; gap: 6px;
+    }
+
+    /* ── Form Row ── */
+    .form-row {
+      display: flex; align-items: center;
+      gap: 10px; margin-bottom: 10px;
+    }
+    .form-row label {
+      font-size: 13px; color: var(--text-muted);
+      font-weight: 600; min-width: 110px; flex-shrink: 0;
+    }
+    .form-row input {
+      flex: 1; border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 15px; font-weight: 600;
+      color: var(--text);
+      background: var(--surface2);
+      outline: none; transition: border-color 0.2s;
+      text-align: right;
+      -webkit-appearance: none;
+    }
+    .form-row input:focus { border-color: var(--primary-light); background: #fff; }
+    .form-row input::placeholder { color: var(--text-light); font-weight: 400; }
+    .form-row input.wide { text-align: left; }
+
+    /* ── Result Row ── */
+    .result-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .result-row .label { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+    .result-row .value { font-size: 16px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .result-row.highlight { background: linear-gradient(90deg, #EEF4FF, #E0EDFF); }
+
+    /* ── Divider ── */
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* ── Comparison Table ── */
+    .compare-table { width: 100%; border-collapse: collapse; }
+    .compare-table th {
+      background: var(--primary);
+      color: #fff; font-size: 12px; font-weight: 700;
+      padding: 8px 6px; text-align: center;
+    }
+    .compare-table th:first-child { text-align: left; border-radius: 8px 0 0 0; }
+    .compare-table th:last-child { border-radius: 0 8px 0 0; }
+    .compare-table td {
+      font-size: 13px; padding: 8px 6px;
+      text-align: center; border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .compare-table td:first-child { text-align: left; font-weight: 600; color: var(--text-muted); font-size: 12px; }
+    .compare-table tr:nth-child(even) td { background: var(--surface2); }
+    .compare-table tr.highlight-row td { background: #DBEAFE; font-weight: 800; color: var(--primary); }
+    .compare-table .bank-input {
+      width: 100%; border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 7px 8px;
+      font-size: 13px; font-weight: 600;
+      text-align: center; background: #fff;
+      color: var(--text); outline: none;
+      -webkit-appearance: none;
+    }
+    .compare-table .bank-input:focus { border-color: var(--primary-light); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; padding: 14px;
+      border-radius: var(--radius-sm); border: none;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      -webkit-appearance: none;
+    }
+    .btn:active { transform: scale(0.97); opacity: 0.9; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); color: #fff; box-shadow: 0 3px 12px rgba(26,79,160,0.3); }
+    .btn-secondary { background: var(--surface); color: var(--primary); border: 2px solid var(--primary); }
+    .btn-download { background: linear-gradient(135deg, #0D2149 0%, #1A4FA0 100%); color: #fff; box-shadow: 0 3px 12px rgba(13,33,73,0.3); margin-top: 8px; }
+    .btn-reset { background: var(--surface2); color: var(--text-muted); border: 1.5px solid var(--border); margin-top: 8px; }
+
+    /* ── Summary Card (for download) ── */
+    #summaryCard {
+      background: #fff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      margin-bottom: 14px;
+    }
+    .summary-header {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+      padding: 20px 18px;
+      text-align: center;
+    }
+    .summary-header img { width: 64px; height: 64px; border-radius: 16px; margin-bottom: 8px; }
+    .summary-header h2 { font-size: 18px; font-weight: 800; color: #fff; }
+    .summary-header p { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 2px; }
+    .summary-model {
+      margin-top: 10px; background: rgba(255,255,255,0.18);
+      border-radius: 8px; padding: 6px 16px; display: inline-block;
+    }
+    .summary-model span { font-size: 14px; font-weight: 700; color: #fff; }
+    .summary-body { padding: 18px; }
+    .summary-info-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-bottom: 14px;
+    }
+    .summary-info-item {
+      background: var(--surface2);
+      border-radius: 10px; padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .summary-info-item .si-label { font-size: 10px; color: var(--text-light); font-weight: 600; margin-bottom: 3px; }
+    .summary-info-item .si-value { font-size: 14px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+    .summary-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .summary-table th {
+      background: var(--primary); color: #fff;
+      font-size: 11px; font-weight: 700;
+      padding: 8px 6px; text-align: center;
+    }
+    .summary-table th:first-child { text-align: left; }
+    .summary-table td {
+      font-size: 12px; padding: 7px 6px;
+      text-align: center; border-bottom: 1px solid var(--border);
+    }
+    .summary-table td:first-child { text-align: left; font-weight: 600; color: var(--text-muted); }
+    .summary-table tr:nth-child(even) td { background: var(--surface2); }
+    .summary-table tr.monthly-row td { background: #DBEAFE; font-weight: 800; color: var(--primary); font-size: 14px; }
+    .summary-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px; text-align: center;
+    }
+    .summary-footer .company { font-size: 13px; font-weight: 800; color: var(--primary); }
+    .summary-footer .service { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-weight: 600; }
+    .summary-footer .phone { font-size: 14px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+    .summary-footer .note { font-size: 9px; color: var(--text-light); margin-top: 8px; }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--primary-dark); color: #fff;
+      padding: 12px 24px; border-radius: 50px;
+      font-size: 14px; font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      z-index: 9999; opacity: 0; transition: opacity 0.3s;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ── Install Banner ── */
+    .install-banner {
+      background: linear-gradient(90deg, var(--primary-dark), var(--primary));
+      color: #fff; padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 13px; gap: 10px;
+    }
+    .install-banner button {
+      background: #fff; color: var(--primary);
+      border: none; border-radius: 20px;
+      padding: 6px 14px; font-size: 12px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .install-banner .close-btn {
+      background: transparent; color: rgba(255,255,255,0.7);
+      padding: 4px; font-size: 16px; border-radius: 50%;
+    }
+
+    @media (min-width: 480px) {
+      .main { padding: 20px; }
+      .app-header { padding: 24px 20px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Install Banner (PWA) -->
+<div id="installBanner" class="install-banner" style="display:none;">
+  <span>📲 เพิ่มแอปลงหน้าจอหลัก</span>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <button id="installBtn">ติดตั้ง</button>
+    <button class="close-btn" id="closeBanner">✕</button>
+  </div>
+</div>
+
+<!-- App Header -->
+<header class="app-header">
+  <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663331973974/3DbNr5CTrPxu5rgZRLSKWv/whale-webapp-icon-XZiGKpvnk3TsvFaHDAJDp7.png" alt="วาฬช่วยคิด" />
+  <h1>วาฬช่วยคิด</h1>
+  <p>คำนวณและเปรียบเทียบสินเชื่อรถยนต์</p>
+</header>
+
+<main class="main">
+
+  <!-- ชื่อรุ่นรถ -->
+  <div class="card">
+    <div class="card-title">🚗 ชื่อรุ่นรถ</div>
+    <div class="form-row">
+      <input type="text" id="carModel" class="wide" placeholder="เช่น Isuzu D-Max 1.9 Hi-Lander" style="text-align:left;" />
+    </div>
+  </div>
+
+  <!-- Section 1: ราคารถ -->
+  <div class="card">
+    <div class="card-title">💰 ราคารถ</div>
+    <div class="form-row">
+      <label>ค่าตัวรถ</label>
+      <input type="number" id="carPrice" placeholder="0" inputmode="decimal" />
+    </div>
+    <div class="form-row">
+      <label>Sub Down (+)</label>
+      <input type="number" id="subDown" placeholder="0" inputmode="decimal" />
+    </div>
+    <div class="form-row">
+      <label>ส่วนลด (−)</label>
+      <input type="number" id="discount" placeholder="0" inputmode="decimal" />
+    </div>
+    <div class="result-row highlight">
+      <span class="label">ราคารวม</span>
+      <span class="value" id="totalPrice">— บาท</span>
+    </div>
+  </div>
+
+  <!-- Section 2: เงินดาวน์ -->
+  <div class="card">
+    <div class="card-title">💵 เงินดาวน์</div>
+    <p style="font-size:12px;color:var(--text-light);margin-bottom:12px;">ใส่ % เงินดาวน์ หรือ ยอดเงินดาวน์โดยตรง (อย่างใดอย่างหนึ่ง)</p>
+    <div class="form-row">
+      <label>% เงินดาวน์</label>
+      <input type="number" id="downPercent" placeholder="เช่น 15" inputmode="decimal" />
+    </div>
+    <div class="form-row">
+      <label>ยอดเงินดาวน์</label>
+      <input type="number" id="downAmount" placeholder="0" inputmode="decimal" />
+    </div>
+    <div class="divider"></div>
+    <div class="form-row">
+      <label>ลดดาวน์ (+)</label>
+      <input type="number" id="downReduction" placeholder="0" inputmode="decimal" />
+    </div>
+    <div class="result-row">
+      <span class="label">รวมเงินดาวน์</span>
+      <span class="value" id="totalDown">— บาท</span>
+    </div>
+    <div class="result-row" style="margin-top:6px;">
+      <span class="label">% ดาวน์ (สุดท้าย)</span>
+      <span class="value" id="finalDownPct" style="color:var(--accent);">— %</span>
+    </div>
+    <div class="result-row highlight" style="margin-top:6px;">
+      <span class="label">ยอดจัดไฟแนนซ์</span>
+      <span class="value" id="financeAmount">— บาท</span>
+    </div>
+  </div>
+
+  <!-- Section 3: เปรียบเทียบค่างวด -->
+  <div class="card">
+    <div class="card-title">📊 เปรียบเทียบค่างวด</div>
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th style="width:80px;"></th>
+            <th>แบงค์</th>
+            <th>TIL</th>
+            <th>Trusted Care</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ดอกเบี้ย (%)</td>
+            <td><input class="bank-input" type="number" id="bankRate" placeholder="0.00" inputmode="decimal" /></td>
+            <td><input class="bank-input" type="number" id="tilRate" placeholder="0.00" inputmode="decimal" /></td>
+            <td><input class="bank-input" type="number" id="tcRate" placeholder="0.00" inputmode="decimal" /></td>
+          </tr>
+          <tr>
+            <td>จำนวนงวด</td>
+            <td><input class="bank-input" type="number" id="bankMonths" placeholder="60" inputmode="numeric" /></td>
+            <td><input class="bank-input" type="number" id="tilMonths" placeholder="60" inputmode="numeric" /></td>
+            <td><input class="bank-input" type="number" id="tcMonths" placeholder="60" inputmode="numeric" /></td>
+          </tr>
+          <tr class="highlight-row">
+            <td>ค่างวด/เดือน</td>
+            <td id="bankMonthly">—</td>
+            <td id="tilMonthly">—</td>
+            <td id="tcMonthly">—</td>
+          </tr>
+          <tr>
+            <td>ดอกเบี้ยรวม</td>
+            <td id="bankInterest">—</td>
+            <td id="tilInterest">—</td>
+            <td id="tcInterest">—</td>
+          </tr>
+          <tr>
+            <td>ยอดรวมทั้งหมด</td>
+            <td id="bankTotal">—</td>
+            <td id="tilTotal">—</td>
+            <td id="tcTotal">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Summary Card (for screenshot) -->
+  <div id="summaryCard">
+    <div class="summary-header">
+      <img src="https://d2xsxph8kpxj0f.cloudfront.net/310519663331973974/3DbNr5CTrPxu5rgZRLSKWv/whale-webapp-icon-XZiGKpvnk3TsvFaHDAJDp7.png" alt="วาฬช่วยคิด" />
+      <h2>วาฬช่วยคิด</h2>
+      <p>สรุปรายละเอียดค่างวด</p>
+      <div id="summaryModelBadge" class="summary-model" style="display:none;">
+        <span id="summaryModelText"></span>
+      </div>
+    </div>
+    <div class="summary-body">
+      <div class="summary-info-grid">
+        <div class="summary-info-item">
+          <div class="si-label">ราคารถ</div>
+          <div class="si-value" id="sTotalPrice">—</div>
+        </div>
+        <div class="summary-info-item">
+          <div class="si-label">เงินดาวน์</div>
+          <div class="si-value" id="sTotalDown">—</div>
+        </div>
+        <div class="summary-info-item">
+          <div class="si-label">ส่วนลดดาวน์</div>
+          <div class="si-value" id="sDownReduction">—</div>
+        </div>
+        <div class="summary-info-item">
+          <div class="si-label">ยอดจัด</div>
+          <div class="si-value" id="sFinanceAmount">—</div>
+        </div>
+      </div>
+
+      <table class="summary-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>แบงค์</th>
+            <th>TIL</th>
+            <th>Trusted Care</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ดอกเบี้ย</td>
+            <td id="sBankRate">—</td>
+            <td id="sTilRate">—</td>
+            <td id="sTcRate">—</td>
+          </tr>
+          <tr class="monthly-row">
+            <td>ค่างวด/เดือน</td>
+            <td id="sBankMonthly">—</td>
+            <td id="sTilMonthly">—</td>
+            <td id="sTcMonthly">—</td>
+          </tr>
+          <tr>
+            <td>จำนวนงวด</td>
+            <td id="sBankMonths">—</td>
+            <td id="sTilMonths">—</td>
+            <td id="sTcMonths">—</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="summary-footer">
+        <div class="company">อีซูซุกรุงเทพเซลส์</div>
+        <div class="service">ช่วยเหลือ 24 ชั่วโมง</div>
+        <div class="phone">📞 061-384-6350</div>
+        <div class="note">* คำนวณโดยใช้วิธี Flat Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <button class="btn btn-download" id="downloadBtn">
+    📥 ดาวน์โหลดรูปสรุปค่างวด
+  </button>
+  <button class="btn btn-reset" id="resetBtn">
+    🔄 รีเซ็ตข้อมูลทั้งหมด
+  </button>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- html2canvas for screenshot -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+<script>
+  // ── Utilities ──
+  const $ = id => document.getElementById(id);
+  const fmtInt = n => Math.round(n).toLocaleString('th-TH');
+  const fmtPct = n => n.toFixed(2);
+  const parseNum = v => { const n = parseFloat(String(v).replace(/,/g,'')); return isNaN(n) ? 0 : n; };
+
+  function showToast(msg, duration = 2500) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  // ── Calculation Logic ──
+  function calcInstallment(finance, ratePct, months) {
+    if (finance <= 0 || months <= 0) return { monthly: 0, totalInterest: 0, totalAmount: 0 };
+    const totalInterest = finance * (ratePct / 100) * (months / 12);
+    const totalAmount = finance + totalInterest;
+    const monthly = totalAmount / months;
+    return { monthly, totalInterest, totalAmount };
+  }
+
+  function calculate() {
+    const carPrice   = parseNum($('carPrice').value);
+    const subDown    = parseNum($('subDown').value);
+    const discount   = parseNum($('discount').value);
+    const downPct    = parseNum($('downPercent').value);
+    const downAmt    = parseNum($('downAmount').value);
+    const downRed    = parseNum($('downReduction').value);
+
+    const totalPrice = carPrice + subDown - discount;
+
+    // เงินดาวน์ base
+    let baseDown = 0;
+    let baseDownPct = 0;
+    if (downPct > 0 && totalPrice > 0) {
+      baseDown = totalPrice * (downPct / 100);
+    } else if (downAmt > 0) {
+      baseDown = downAmt;
+      if (totalPrice > 0) baseDownPct = (downAmt / totalPrice) * 100;
+    }
+
+    const totalDown = baseDown + downRed;
+    const finalDownPct = totalPrice > 0 ? (totalDown / totalPrice) * 100 : 0;
+    const financeAmount = Math.max(0, totalPrice - totalDown);
+
+    // Update Section 1
+    $('totalPrice').textContent = totalPrice > 0 ? fmtInt(totalPrice) + ' บาท' : '— บาท';
+
+    // Update Section 2
+    $('totalDown').textContent = totalDown > 0 ? fmtInt(totalDown) + ' บาท' : '— บาท';
+    $('finalDownPct').textContent = totalDown > 0 && totalPrice > 0 ? fmtPct(finalDownPct) + ' %' : '— %';
+    $('financeAmount').textContent = financeAmount > 0 ? fmtInt(financeAmount) + ' บาท' : '— บาท';
+
+    // Sync % if amount entered
+    if (downAmt > 0 && downPct === 0 && totalPrice > 0 && $('downPercent').value === '') {
+      // show computed % as placeholder hint only
+    }
+
+    // Section 3 — compare
+    const banks = [
+      { rate: 'bankRate', months: 'bankMonths', monthly: 'bankMonthly', interest: 'bankInterest', total: 'bankTotal' },
+      { rate: 'tilRate',  months: 'tilMonths',  monthly: 'tilMonthly',  interest: 'tilInterest',  total: 'tilTotal'  },
+      { rate: 'tcRate',   months: 'tcMonths',   monthly: 'tcMonthly',   interest: 'tcInterest',   total: 'tcTotal'   },
+    ];
+
+    banks.forEach(b => {
+      const r = calcInstallment(financeAmount, parseNum($(b.rate).value), parseNum($(b.months).value));
+      $(b.monthly).textContent  = r.monthly > 0 ? fmtInt(r.monthly) : '—';
+      $(b.interest).textContent = r.totalInterest > 0 ? fmtInt(r.totalInterest) : '—';
+      $(b.total).textContent    = r.totalAmount > 0 ? fmtInt(r.totalAmount) : '—';
+    });
+
+    // Update Summary Card
+    const model = $('carModel').value.trim();
+    const badge = $('summaryModelBadge');
+    if (model) {
+      badge.style.display = 'inline-block';
+      $('summaryModelText').textContent = model;
+    } else {
+      badge.style.display = 'none';
+    }
+
+    $('sTotalPrice').textContent      = totalPrice > 0 ? fmtInt(totalPrice) + ' ฿' : '—';
+    $('sTotalDown').textContent        = totalDown > 0 ? fmtInt(totalDown) + ' ฿' : '—';
+    $('sDownReduction').textContent    = downRed > 0 ? fmtInt(downRed) + ' ฿' : '—';
+    $('sFinanceAmount').textContent    = financeAmount > 0 ? fmtInt(financeAmount) + ' ฿' : '—';
+
+    const bankRate = parseNum($('bankRate').value);
+    const tilRate  = parseNum($('tilRate').value);
+    const tcRate   = parseNum($('tcRate').value);
+    const bankMos  = parseNum($('bankMonths').value);
+    const tilMos   = parseNum($('tilMonths').value);
+    const tcMos    = parseNum($('tcMonths').value);
+
+    $('sBankRate').textContent  = bankRate > 0 ? bankRate + '%' : '—';
+    $('sTilRate').textContent   = tilRate > 0 ? tilRate + '%' : '—';
+    $('sTcRate').textContent    = tcRate > 0 ? tcRate + '%' : '—';
+    $('sBankMonths').textContent = bankMos > 0 ? bankMos + ' งวด' : '—';
+    $('sTilMonths').textContent  = tilMos > 0 ? tilMos + ' งวด' : '—';
+    $('sTcMonths').textContent   = tcMos > 0 ? tcMos + ' งวด' : '—';
+
+    const bR = calcInstallment(financeAmount, bankRate, bankMos);
+    const tR = calcInstallment(financeAmount, tilRate, tilMos);
+    const cR = calcInstallment(financeAmount, tcRate, tcMos);
+    $('sBankMonthly').textContent = bR.monthly > 0 ? fmtInt(bR.monthly) : '—';
+    $('sTilMonthly').textContent  = tR.monthly > 0 ? fmtInt(tR.monthly) : '—';
+    $('sTcMonthly').textContent   = cR.monthly > 0 ? fmtInt(cR.monthly) : '—';
+  }
+
+  // ── Event Listeners ──
+  const inputs = ['carPrice','subDown','discount','downPercent','downAmount','downReduction',
+                  'bankRate','bankMonths','tilRate','tilMonths','tcRate','tcMonths','carModel'];
+  inputs.forEach(id => {
+    $(id).addEventListener('input', calculate);
+  });
+
+  // Sync: เมื่อใส่ % ให้ล้าง amount และกลับกัน
+  $('downPercent').addEventListener('input', () => {
+    if ($('downPercent').value) $('downAmount').value = '';
+    calculate();
+  });
+  $('downAmount').addEventListener('input', () => {
+    if ($('downAmount').value) $('downPercent').value = '';
+    calculate();
+  });
+
+  // ── Reset ──
+  $('resetBtn').addEventListener('click', () => {
+    inputs.forEach(id => { $(id).value = ''; });
+    calculate();
+    showToast('🔄 รีเซ็ตข้อมูลเรียบร้อย');
+  });
+
+  // ── Download Summary Image ──
+  $('downloadBtn').addEventListener('click', async () => {
+    const btn = $('downloadBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ กำลังสร้างรูป...';
+    try {
+      const canvas = await html2canvas($('summaryCard'), {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        logging: false,
+      });
+      const link = document.createElement('a');
+      const model = $('carModel').value.trim();
+      link.download = model ? `ค่างวด_${model}.png` : 'สรุปค่างวด_วาฬช่วยคิด.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      showToast('✅ ดาวน์โหลดรูปสำเร็จ!');
+    } catch (e) {
+      showToast('❌ ไม่สามารถสร้างรูปได้ กรุณาลองใหม่');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '📥 ดาวน์โหลดรูปสรุปค่างวด';
+    }
+  });
+
+  // ── PWA Install ──
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    $('installBanner').style.display = 'flex';
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') showToast('✅ ติดตั้งแอปสำเร็จ!');
+    deferredPrompt = null;
+    $('installBanner').style.display = 'none';
+  });
+  $('closeBanner').addEventListener('click', () => {
+    $('installBanner').style.display = 'none';
+  });
+
+  // Initial render
+  calculate();
+</script>
+</body>
+</html>

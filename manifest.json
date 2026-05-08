@@ -1,0 +1,18 @@
+{
+  "name": "วาฬช่วยคิด — คำนวณค่างวดรถ",
+  "short_name": "วาฬช่วยคิด",
+  "description": "คำนวณและเปรียบเทียบสินเชื่อรถยนต์ โดยอีซูซุกรุงเทพเซลส์",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D2149",
+  "theme_color": "#1A4FA0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://d2xsxph8kpxj0f.cloudfront.net/310519663331973974/3DbNr5CTrPxu5rgZRLSKWv/whale-webapp-icon-XZiGKpvnk3TsvFaHDAJDp7.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
